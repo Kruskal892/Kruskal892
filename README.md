@@ -15,7 +15,7 @@ My core expertise is **React, Next.js, TypeScript, and frontend architecture**, 
 - Building shared UI and CMS-driven page builders across multiple brands
 - Working with Sanity, GROQ, visual editing, and Algolia search integrations
 - Focused on web performance, accessibility, automated testing, and maintainable frontend architecture
-- Building Microservice Eshop with a Next.js client, an Express API gateway, an authentication service, and shared UI and infrastructure packages
+- Building Microservice Eshop with Next.js customer and seller apps, an Express API gateway, an authentication service, and shared UI, asset, middleware, and infrastructure packages
 - Interested in Generative AI, LLM integrations, and AI-powered developer experiences
 - Reach me at **[minhnguyenfe892@gmail.com](mailto:minhnguyenfe892@gmail.com)**
 
@@ -45,6 +45,7 @@ My core expertise is **React, Next.js, TypeScript, and frontend architecture**, 
 
 ![Redux](https://img.shields.io/badge/Redux-593D88?style=for-the-badge&logo=redux&logoColor=white)
 ![React Query](https://img.shields.io/badge/React_Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white)
+![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
 ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3068B7?style=for-the-badge&logo=zod&logoColor=white)
 
@@ -75,6 +76,7 @@ My core expertise is **React, Next.js, TypeScript, and frontend architecture**, 
 ### Backend Integrations
 
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![Google OAuth 2.0](https://img.shields.io/badge/Google_OAuth_2.0-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![bcrypt](https://img.shields.io/badge/bcrypt-338033?style=for-the-badge)
 ![Multer](https://img.shields.io/badge/Multer-000000?style=for-the-badge&logoColor=white)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
@@ -113,9 +115,9 @@ GitHub Actions task configuration and an authentication-service Dockerfile; depl
 - **CMS integration:** Schema-driven page builders, GROQ projections, Sanity TypeGen, draft previews, and visual editing.
 - **Next.js applications:** App Router, Server and Client Components, metadata generation, and content cache revalidation.
 - **Search experiences:** Algolia integrations with filtering, pagination, and reusable search components.
-- **Service boundaries:** Nx and npm workspaces separating the Next.js client, Express API gateway, authentication service, and shared UI, error handling, and database clients.
-- **Backend foundations:** Typed Express APIs, Prisma-backed MongoDB user persistence, Redis-backed OTP expiry and request limits, and JWT cookie issuance.
-- **API documentation:** Swagger contracts and diagrams explaining service responsibilities and authentication request flows.
+- **Service boundaries:** Nx and npm workspaces separating Next.js customer and seller apps, an Express API gateway, an authentication service, and shared UI, asset, auth middleware, error handling, and database packages.
+- **Backend foundations:** Typed Express APIs, Prisma-backed MongoDB persistence (`users`, `sellers`, `oauth_accounts`), Redis-backed OTP and OAuth state with atomic Lua verification, Google OAuth 2.0 + PKCE, and HTTP-only JWT cookie sessions with access-token refresh.
+- **API documentation:** Swagger 2.0 contracts and SVG architecture diagrams explaining service responsibilities, OAuth handshakes, and authentication request flows.
 
 ---
 
@@ -123,23 +125,25 @@ GitHub Actions task configuration and an authentication-service Dockerfile; depl
 
 ### [Microservice Eshop](https://github.com/Kruskal892/Microservice-SaaS-E-commerce)
 
-An **ecommerce foundation in development**, combining a Next.js frontend with an Express API gateway and authentication service in a TypeScript monorepo.
+An **ecommerce foundation in development**, combining Next.js customer and seller frontends with an Express API gateway and authentication service in a TypeScript monorepo.
 
-- **Service architecture:** Nx and npm workspaces organize the client, backend services, and shared UI, error handling, Prisma, and Redis clients.
-- **Authentication backend:** Email OTP registration, bcrypt password hashing, MongoDB account persistence through Prisma, and login that issues access and refresh JWTs in HTTP-only cookies.
-- **OTP and email:** Redis-backed OTP expiry, resend cooldowns, request limits, and failed-attempt tracking, with Nodemailer and EJS email templates.
-- **API gateway:** Request proxying, CORS configuration, IP rate limiting, request logging, and shared error handling.
-- **Shared UI library:** React and Radix UI components for forms, OTP entry, dialogs, menus, tabs, and tooltips, with semantic Tailwind CSS tokens, light/dark themes, and Storybook documentation.
-- **Frontend foundation:** Responsive header with sticky navigation, login and registration form scaffolds, React Hook Form + Zod validation, and an OTP entry UI with resend countdown feedback.
-- **Development workflow:** Swagger API documentation, GitHub Actions check configuration, and an authentication-service Dockerfile.
+- **Service architecture:** Nx and npm workspaces organize the customer client, Seller Center vendor app, Express API gateway and authentication service, E2E test projects, and a shared workspace for UI components, SVG assets, authentication middleware, error handling, and Prisma/Redis clients.
+- **Authentication backend:** Email OTP registration, bcrypt password hashing, MongoDB persistence through Prisma (`users`, `sellers`, `oauth_accounts`, `images`), email/password login, Google OAuth 2.0 + PKCE (`S256`) with Redis single-use state and browser-binding CSRF cookies, environment-aware HTTP-only access/refresh JWT cookies, access-token refresh, cookie-clearing logout, protected current-user lookup (`isAuthenticated`), and 3-step password recovery with atomic Lua OTP verification and 5-minute single-use SHA-256 reset tokens.
+- **OTP and email:** Redis-backed OTP expiry, resend cooldowns (`SET NX`), request limits (`INCR`), failed-attempt lockouts, and isolated registration vs. recovery keys, paired with Nodemailer and EJS email templates for activation, password recovery, and password-change notifications.
+- **API gateway:** Configurable auth-service request proxying (16 KB body limit and 10s timeout), environment-driven multi-origin CORS with credentials, in-memory IP rate limiting, Morgan request logging, health check endpoint, and shared error handling.
+- **Shared UI library:** React, Radix UI, and `input-otp` components for buttons, form fields, OTP entry, modals, dropdown menus, tabs, badges, cards, and tooltips, alongside shared SVG icons, semantic Tailwind CSS v4 tokens, light/dark themes, and Storybook documentation with accessibility and pseudo-state addons.
+- **Frontend foundation:**
+  - *Customer client (`apps/client`):* Session-aware responsive header with sticky navigation and `next-themes` light/dark toggle; connected email/password login, OTP registration/verification with server-synced resend countdowns, live Google OAuth sign-in, 3-step password recovery, and a read-only `/profile` page powered by TanStack Query, Axios (with single-flight automatic 401 token refresh/retry), React Hook Form, and Zod.
+  - *Seller Center (`apps/vendor`):* Next.js App Router scaffold featuring a merchant `/login` form (React Hook Form + Zod + TanStack Query/Axios) and a static merchant overview dashboard (`/`) for metrics, recent orders, and onboarding status.
+- **Development workflow:** Swagger 2.0 API documentation and Swagger UI, Jest + SWC unit/regression tests, GitHub Actions CI (`lint`, `test`, `build`, `typecheck`), architecture/flow docs with SVG diagrams, and an authentication-service Dockerfile.
 
-**Frontend:** Next.js · React · TypeScript · Tailwind CSS · Radix UI · React Hook Form · Zod · Storybook
+**Frontend:** Next.js · React · TypeScript · Tailwind CSS · Radix UI · TanStack Query · Axios · React Hook Form · Zod · next-themes · Storybook
 
-**Backend:** Node.js · Express · Prisma · MongoDB · Redis · JWT · bcryptjs · Nodemailer · EJS · Swagger
+**Backend:** Node.js · Express · Prisma · MongoDB · Redis · JWT · bcryptjs · Google Auth Library (OAuth 2.0 + PKCE) · Nodemailer · EJS · Swagger
 
-**Workspace & tooling:** Nx · npm workspaces · GitHub Actions · Docker
+**Workspace & tooling:** Nx · npm workspaces · Jest · SWC · GitHub Actions · Docker
 
-**Current stage:** Backend registration and login logic and shared UI foundations are implemented. Client authentication forms still use local feedback and are not connected to the backend. Protected-route authorization, token refresh/logout, and commerce APIs remain unfinished or planned; password recovery requires security hardening. Live integrations and deployment are unverified.
+**Current stage:** Customer authentication flows (OTP signup/resend, email login, Google OAuth 2.0 + PKCE, hardened 3-step password recovery, access-token refresh, cookie-clearing logout, and protected current-user lookup) are wired end-to-end between the Next.js client and Express auth service, alongside the shared UI/assets library and Seller Center UI scaffold. Refresh-token rotation and JWT revocation, client logout UI, remember-me persistence, dedicated seller auth endpoints and vendor onboarding/OAuth UI, storefront/commerce APIs, and gateway E2E alignment remain unfinished or planned. Live third-party integrations, container startup, and deployment are unverified.
 
 [View Repository →](https://github.com/Kruskal892/Microservice-SaaS-E-commerce)
 
@@ -149,7 +153,7 @@ An **ecommerce foundation in development**, combining a Next.js frontend with an
 
 Deepening my full-stack expertise through **Microservice Eshop**, focusing on **service boundaries, Prisma and MongoDB data modeling, Redis-backed verification, and authentication hardening**.
 
-Connecting the Next.js authentication UI to backend APIs while continuing to refine reusable components, form validation, and accessible interactions.
+Expanding **Microservice Eshop** from connected customer authentication into **session security hardening (refresh-token rotation and JWT revocation), dedicated seller authentication and onboarding, and core commerce APIs**, while continuing to refine reusable components, form validation, and accessible interactions.
 
 Learning **DevOps fundamentals**, including **Docker, Linux, GitHub Actions, and application deployment**.
 
